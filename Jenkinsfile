@@ -9,6 +9,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git url: 'https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git',
+                    credentialsId: 'github-pat-creds',
                     branch: 'main'
             }
         }
