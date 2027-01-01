@@ -3,6 +3,7 @@ pipeline {
     
     tools {
         nodejs 'NodeJs'
+		git 'Default'
     }
     
     stages {
@@ -13,20 +14,12 @@ pipeline {
                     branch: 'main'
             }
         }
-        
-        stage('Install Dependencies') {
-            steps {
-                sh '''
-				echo 'installing node dependencies...'
-				'''
-                sh 'npm install'
+    stage('Git CLI Commands') {
+        steps {
+               // Uses the Git binary defined in the tools block
+                sh 'git status'
             }
-        }
-        
-        stage('Docker Build') {
-            steps {
-                sh 'docker build -t ktsivhasudhan-crypto/gitopsjenkins:latest .'
-            }
-        }
+        }        
+
 	}
 }
