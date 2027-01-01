@@ -2,7 +2,9 @@ pipeline {
     agent any
 	
 	 environment {
-		REPO_URL = "https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git"
+		REPO_URL = 'https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git'
+		REPO_BRANCH = 'main'
+		REPO_CRED = 'github-pat-creds'
 		IMAGE_NAME = 'ktsivhasudhan-crypto/argojenkins'
         IMAGE_TAG  = 'latest'
     }
@@ -15,9 +17,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/bom254/Jenkins-ArgoCD-GitOps.git',
-					credentialsId: github-pat-creds,
-                    branch: 'main'
+                git url: "$REPO_URL", credentialsId: "$REPO_CRED", branch: "$REPO_BRANCH"
             }
         }
         
