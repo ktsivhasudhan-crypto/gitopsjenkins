@@ -29,7 +29,7 @@ pipeline {
         
         stage('Docker Build') {
             steps {
-                bat 'docker build -t "${IMAGE_NAME}":"${IMAGE_TAG}" .'
+                bat 'docker build -t ktsivhasudhan-crypto/argojenkins:latest .'
             }
         }
     }
