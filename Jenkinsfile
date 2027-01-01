@@ -1,82 +1,72 @@
 pipeline {
-	agent any
-	tools {
-		nodejs 'NodeJs'
-	}
-	environment {
-		DOCKER_HUB_REPO = 'b00mgr3rt/gitops-containerhub'
-		DOCKER_HUB_CREDENTIALS_ID = 'gitops_container'
-	}
-	stages {
-		stage('Checkout Github'){
-			steps {
-			git branch: 'main', credentialsId: 'GitOps', url: 'https://github.com/bom254/Jenkins-ArgoCD-GitOps.git' 
-			}
-		}	
-		stage('Install node dependencies'){
-			steps {
-				sh '''
-				echo 'installing node dependencies...'
-				'''
-				sh 'npm install'
-			}
-		}
-		stage('Build Docker Image'){
-			steps {
-				script {
-					echo 'building docker image...'
-					dockerImage = docker.build("${DOCKER_HUB_REPO}:latest")
-				}
-			}
-		}
-		stage('Trivy Scan'){
-			steps {
-				//sh 'trivy image --severity HIGH,CRITICAL --no-progress --format table -o trivy-scan-report.txt ${DOCKER_HUB_REPO}:latest'	
-				sh 'trivy image --severity HIGH,CRITICAL --no-progress --skip-update --format table -o trivy-scan-report.txt ${DOCKER_HUB_REPO}:latest'		
-			}
-		}
-		stage('Push Image to DockerHub'){
-			steps {
-				script {
-					echo 'pushing docker image to DockerHub...'
-					docker.withRegistry('https://registry.hub.docker.com', "${DOCKER_HUB_CREDENTIALS_ID}"){
-						dockerImage.push('latest')
-					}
-				}
-			}
-		}
-		stage('Install Kubectl & ArgoCD CLI'){
-			steps {
-				sh '''
-				echo 'installing Kubectl & ArgoCD cli...'
-				curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-				chmod +x kubectl
-				mv kubectl /usr/local/bin/kubectl
-				curl -sSL -o /usr/local/bin/argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
-				chmod +x /usr/local/bin/argocd
-				'''
-			}
-		}
-		stage('Apply Kubernetes Manifests & Sync App with ArgoCD'){
-			steps {
-				script {
-					kubeconfig(credentialsId: 'kubeconfig', serverUrl: 'https://192.168.49.2:8443') {
-						sh '''
-						argocd login 192.168.49.2:30949 --username admin --password $(kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d) --insecure
-						argocd app sync argocdjenkins
-						'''
-					}
-				}
-			}
-		}
-	}
-
-	post {
-		success {
-			echo 'Build & Deploy completed succesfully!'
-		}
-		failure {
-			echo 'Build & Deploy failed. Check logs.'
-		}
-	}
+    agent any
+    
+    tools {
+        nodejs 'NodeJS'
+        docker 'Docker'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git',
+                    branch: 'main'
+            }
+        }
+        
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
+            }
+        }
+        
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t ktsivhasudhan-crypto/gitopsjenkins:latest .'
+            }
+        }
+        
+        stage('Trivy Scan') {
+            steps {
+                sh '''
+                    trivy image --severity HIGH,CRITICAL \
+                    --no-progress --format table \
+                    -o trivy-scan-report.txt \
+                    ktsivhasudhan-crypto/gitopsjenkin:latest
+                '''
+            }
+        }
+        
+        stage('Push to Docker Hub') {
+            steps {
+                script {
+                    docker.withRegistry('https://registry.hub.docker.com', 'docker-hub-credentials') {
+                        docker.image('ktsivhasudhan-crypto/gitopsjenkin:latest').push()
+                    }
+                }
+            }
+        }
+        
+        stage('Sync with ArgoCD') {
+            steps {
+                sh '''
+                    argocd login 192.168.1.110:30949 \
+                    --username admin \
+                    --password $(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d) \
+                    --insecure
+                    
+                    argocd app sync argocdjenkins
+                '''
+            }
+        }
+    }
+    
+    post {
+        always {
+            archiveArtifacts artifacts: 'trivy-scan-report.txt', allowEmptyArchive: true
+        }
+        failure {
+            echo 'Pipeline failed! Check the logs above.'
+        }
+    }
 }
