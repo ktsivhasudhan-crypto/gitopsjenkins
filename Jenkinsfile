@@ -7,10 +7,10 @@ pipeline {
         IMAGE_TAG  = 'latest'
     }
     
-    tools {
-        nodejs 'NodeJs'
+   // tools {
+ //       nodejs 'NodeJs'
         // dockerTool 'Docker'
-    }
+  //  }
     
     stages {
         stage('Checkout') {
