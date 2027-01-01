@@ -28,3 +28,4 @@ pipeline {
                 sh 'docker build -t ktsivhasudhan-crypto/gitopsjenkins:latest .'
             }
         }
+	}
