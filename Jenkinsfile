@@ -1,25 +1,37 @@
 pipeline {
     agent any
+	
+	 environment {
+		REPO_URL = "https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git"
+		IMAGE_NAME = 'ktsivhasudhan-crypto/argojenkins'
+        IMAGE_TAG  = 'latest'
+    }
     
     tools {
-        nodejs 'NodeJs'
-		git 'Default'
+        nodejs 'NodeJS'
+        dockerTool 'Docker'
     }
     
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/ktsivhasudhan-crypto/gitopsjenkins.git',
-                    credentialsId: 'github-pat-creds',
+                git url: 'https://github.com/bom254/Jenkins-ArgoCD-GitOps.git',
+					credentialsID: github-pat-creds
                     branch: 'main'
             }
         }
-    stage('Git CLI Commands') {
-        steps {
-               // Uses the Git binary defined in the tools block
-                sh 'git status'
+        
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
             }
-        }        
-
-	}
-}
+        }
+        
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG .'
+            }
+        }
+    }
+}    
+ 
