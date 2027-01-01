@@ -8,7 +8,7 @@ pipeline {
     }
     
     tools {
-        nodejs 'NodeJS'
+        nodejs 'NodeJs'
         dockerTool 'Docker'
     }
     
@@ -16,7 +16,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git url: 'https://github.com/bom254/Jenkins-ArgoCD-GitOps.git',
-					credentialsID: github-pat-creds
+					credentialsId: github-pat-creds,
                     branch: 'main'
             }
         }
