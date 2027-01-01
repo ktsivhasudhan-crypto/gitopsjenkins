@@ -9,7 +9,7 @@ pipeline {
     
     tools {
         nodejs 'NodeJs'
-        dockerTool 'Docker'
+        // dockerTool 'Docker'
     }
     
     stages {
