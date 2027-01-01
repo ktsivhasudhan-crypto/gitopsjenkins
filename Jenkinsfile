@@ -17,7 +17,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: "$REPO_URL", credentialsId: "$REPO_CRED", branch: "$REPO_BRANCH"
+                git url: "${REPO_URL}", credentialsId: "${REPO_CRED}", branch: "${REPO_BRANCH}"
             }
         }
         
@@ -29,7 +29,7 @@ pipeline {
         
         stage('Docker Build') {
             steps {
-                bat 'docker build -t $IMAGE_NAME:$IMAGE_TAG .'
+                bat 'docker build -t "${IMAGE_NAME}":"${IMAGE_TAG}" .'
             }
         }
     }
